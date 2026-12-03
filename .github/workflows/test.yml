@@ -33,9 +33,6 @@ jobs:
         run: echo "${GITHUB_WORKSPACE}/.local/bin" >>"${GITHUB_PATH}"
 
       - if: matrix.go == 'stable' && matrix.os == 'ubuntu-24.04'
-        run: make ensure-goimports
-
-      - if: matrix.go == 'stable' && matrix.os == 'ubuntu-24.04'
         run: make lint
 
       - run: make vet
