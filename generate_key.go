@@ -12,7 +12,7 @@ import (
 // GenerateKey generates a 4096-byte key partition buffer. The first 64 bytes are
 // the AES-XTS key, the remainder is padded with 0xff, and a CRC32 (IEEE) is stored
 // little-endian at offset 64.
-func GenerateKey(keyConfig NvsKeyConfig, outputPath string) ([]byte, error) {
+func GenerateKey(keyConfig NvsKeyConfig) ([]byte, error) {
 	slog.Info("Generating key partition...")
 
 	encryptionKey := make([]byte, KeyLength*2)
@@ -25,9 +25,9 @@ func GenerateKey(keyConfig NvsKeyConfig, outputPath string) ([]byte, error) {
 			for i := range KeyLength {
 				hmacKey[i] = byte(rand.Intn(256))
 			}
-			keyConfig.HmacKeyFile = hmacKey
+			keyConfig.HmacKey = hmacKey
 		} else {
-			copy(hmacKey, keyConfig.HmacKeyFile[:KeyLength])
+			copy(hmacKey, keyConfig.HmacKey[:KeyLength])
 		}
 		slog.Debug("generating e-key")
 		ekey := make([]byte, 0)

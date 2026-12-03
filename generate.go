@@ -21,7 +21,7 @@ func Generate(entries []InputEntry, inputConfig NvsGenConfig, encryption NvsEncr
 
 	if encryption.Encrypt {
 		if len(encryption.Key) == 0 {
-			keyBuffer, _ := GenerateKey(encryption.Config, ".")
+			keyBuffer, _ := GenerateKey(encryption.Config)
 			encryption.Key = keyBuffer[:64]
 		}
 		slog.Debug("Encryption key generated")
@@ -32,9 +32,7 @@ func Generate(entries []InputEntry, inputConfig NvsGenConfig, encryption NvsEncr
 		Size:       inputConfig.Size,
 		Encryption: encryption,
 	}
-	for i := range entries {
-		// key,type,encoding,value
-		entry := entries[i]
+	for i, entry := range entries {
 		slog.Debug("entry", "entry", entry)
 		if err := validateEntry(entry, inputConfig.Version); err != nil {
 			slog.Error("Error while validating input.", "entry", entry, "error", err)

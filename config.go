@@ -9,9 +9,9 @@ type NvsKeyConfig struct {
 	// GenerateHmac, when ProtectHmac is set, generates a fresh HMAC key and writes
 	// it to OutputHmacFileName.
 	GenerateHmac bool
-	// HmacKeyFile holding the 32-byte HMAC key, used when ProtectHmac is set and
+	// HmacKey holding the 32-byte HMAC key, used when ProtectHmac is set and
 	// GenerateHmac is not.
-	HmacKeyFile []byte
+	HmacKey []byte
 }
 
 // NvsGenConfig describes the partition to generate from a CSV input file.
