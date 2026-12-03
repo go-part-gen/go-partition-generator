@@ -30,10 +30,31 @@ const PageFull = 0xFFFFFFFC
 const PageV1 = byte(0xFF)
 const PageV2 = byte(0xFE)
 
+type EntryType string
+
+const (
+	Namespace EntryType = "namespace"
+	Data      EntryType = "data"
+)
+
+type InputEntry struct {
+	Type     EntryType
+	Key      string
+	Value    string
+	Encoding string
+}
+
+type Version int
+
+const (
+	Version1 Version = 1
+	Version2 Version = 2
+)
+
 type Nvs struct {
 	Encryption NvsEncryptionKey
 	Namespaces []NvsNamespace
-	Version    int
+	Version    Version
 	Pages      []NvsPage
 	Size       int
 }
@@ -71,7 +92,7 @@ type NvsPage struct {
 	buffer     [PageMaxSize - PageHeaderSize - PageBitmapArraySizeInBytes]byte
 	values     []NvsEntry
 	offset     int
-	version    int
+	version    Version
 	entryCount int
 }
 
@@ -113,7 +134,7 @@ func preClear(buffer []byte, size int) {
 func (nvs *Nvs) AddNewPage() (*NvsPage, error) {
 	page, err := nvs.getLastPage()
 	if err == nil {
-		if page.entryCount >= PageMaxEntries || nvs.Version == 1 {
+		if page.entryCount >= PageMaxEntries || nvs.Version == Version1 {
 			binary.LittleEndian.PutUint32(page.header[:], PageFull)
 		}
 		page.writeBitmap()
@@ -126,9 +147,9 @@ func (nvs *Nvs) AddNewPage() (*NvsPage, error) {
 	binary.LittleEndian.PutUint32(newPage.header[:], PageActive)
 	binary.LittleEndian.PutUint32(newPage.header[4:], uint32(len(nvs.Pages)))
 	switch nvs.Version {
-	case 1:
+	case Version1:
 		newPage.header[8] = PageV1
-	case 2:
+	case Version2:
 		newPage.header[8] = PageV2
 	}
 	for i := range 19 {
@@ -254,12 +275,12 @@ func (page *NvsPage) writeBitmap() {
 func (nvs *Nvs) writeLarge(page *NvsPage, value NvsEntry, nsIndex int) (*NvsPage, error) {
 	maxSize := 0
 	switch nvs.Version {
-	case 1:
+	case Version1:
 		maxSize = PageMaxBlobSizeV1
-	case 2:
+	case Version2:
 		maxSize = PageMaxBlobSizeV2
 	}
-	sizeMatter := nvs.Version == 1 || value.Encoding == CsvEncodingStringLabel
+	sizeMatter := nvs.Version == Version1 || value.Encoding == CsvEncodingStringLabel
 
 	size := len(value.Value)
 	if value.Encoding == CsvEncodingStringLabel {
@@ -274,7 +295,7 @@ func (nvs *Nvs) writeLarge(page *NvsPage, value NvsEntry, nsIndex int) (*NvsPage
 	totalEntryCount := entryCount + 1
 
 	if page.entryCount+totalEntryCount >= PageMaxEntries {
-		if !(nvs.Version == 2 && slices.Contains([]string{CsvEncodingHex2BinLabel, CsvEncodingBase64Label, CsvEncodingBinaryLabel}, value.Encoding)) {
+		if !(nvs.Version == Version2 && slices.Contains([]string{CsvEncodingHex2BinLabel, CsvEncodingBase64Label, CsvEncodingBinaryLabel}, value.Encoding)) {
 			page, _ = nvs.AddNewPage()
 		}
 	}
@@ -285,9 +306,9 @@ func (nvs *Nvs) writeLarge(page *NvsPage, value NvsEntry, nsIndex int) (*NvsPage
 	buffer[offset+0] = byte(nsIndex)
 
 	switch nvs.Version {
-	case 1:
+	case Version1:
 		buffer[offset+2] = byte(entryCount + 1) // Span
-	case 2:
+	case Version2:
 		if value.Encoding == CsvEncodingStringLabel {
 			buffer[offset+2] = byte(entryCount + 1) // Span
 		}

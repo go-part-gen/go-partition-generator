@@ -3,35 +3,20 @@ package gopartgen
 import (
 	"encoding/binary"
 	"log/slog"
-	"os"
-	"path/filepath"
 	"slices"
 
 	crypto "github.com/go-part-gen/go-partition-generator/internal"
 )
 
+// Decrypt reads the encrypted ".bin" partition at fileConfig.InputFilename,
+// decrypts it using the first 64 bytes of fileConfig.InputKeyFile as the AES-XTS
+// key, and returns the decrypted bytes. It does not write an output file; the
+// OutputFilename and OutputDir fields of NvsDecryptConfig are reserved for API
+// symmetry.
 func Decrypt(fileConfig NvsDecryptConfig) ([]byte, error) {
 	slog.Info("Decrypting partition...")
 
-	ext := filepath.Ext(fileConfig.InputFilename)
-	if ext != ".bin" {
-		slog.Error("Only `.bin` extension allowed in input", "input", fileConfig.InputFilename)
-		return nil, nil
-	}
-
-	fileBuffer, err := os.ReadFile(fileConfig.InputFilename)
-	if err != nil {
-		slog.Error("Error while reading input file", "input", fileConfig.InputFilename)
-		return nil, err
-	}
-
-	keyBuffer, err := os.ReadFile(fileConfig.InputKeyFile)
-	if err != nil {
-		slog.Error("Error while reading key file", "key", fileConfig.InputKeyFile)
-		return nil, err
-	}
-
-	data, err := decryptInputWithKey(fileBuffer, keyBuffer[:KeyLength*2])
+	data, err := decryptInputWithKey(fileConfig.Input, fileConfig.Key[:KeyLength*2])
 
 	slog.Info("...Done")
 	return data, err

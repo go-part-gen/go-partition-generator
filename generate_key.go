@@ -4,14 +4,14 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/binary"
-	"fmt"
 	"hash/crc32"
 	"log/slog"
 	"math/rand"
-	"os"
-	"path/filepath"
 )
 
+// GenerateKey generates a 4096-byte key partition buffer. The first 64 bytes are
+// the AES-XTS key, the remainder is padded with 0xff, and a CRC32 (IEEE) is stored
+// little-endian at offset 64.
 func GenerateKey(keyConfig NvsKeyConfig, outputPath string) ([]byte, error) {
 	slog.Info("Generating key partition...")
 
@@ -25,22 +25,9 @@ func GenerateKey(keyConfig NvsKeyConfig, outputPath string) ([]byte, error) {
 			for i := range KeyLength {
 				hmacKey[i] = byte(rand.Intn(256))
 			}
-			outputKeyfilePath := filepath.Join(outputPath, keyConfig.OutputHmacFileName)
-			slog.Debug("writing HMAC to file", "outputKeyfilePath", outputKeyfilePath)
-			err := os.WriteFile(outputKeyfilePath, hmacKey, 0644)
-			if err != nil {
-				return nil, err
-			}
+			keyConfig.HmacKeyFile = hmacKey
 		} else {
-			if len(keyConfig.InputHmacKeyFile) == 0 {
-				return nil, fmt.Errorf("HMAC Key input file (HMAC-based encryption scheme) missing!")
-			}
-			slog.Debug("reading HMAC from file", "inputHmacKeyFile", keyConfig.InputHmacKeyFile)
-			buffer, err := os.ReadFile(keyConfig.InputHmacKeyFile)
-			if err != nil {
-				return nil, err
-			}
-			copy(hmacKey, buffer[:KeyLength])
+			copy(hmacKey, keyConfig.HmacKeyFile[:KeyLength])
 		}
 		slog.Debug("generating e-key")
 		ekey := make([]byte, 0)

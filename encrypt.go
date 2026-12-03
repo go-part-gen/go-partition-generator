@@ -1,61 +1,34 @@
 package gopartgen
 
 import (
-	"fmt"
 	"log/slog"
-	"os"
-	"path/filepath"
 )
 
-func Encrypt(fileConfig NvsGenConfig, keyConfig NvsKeyConfig, inputKeyFile string, keyFile string, keygen bool) error {
+// Encrypt generates an encrypted NVS partition from fileConfig and writes it to
+// fileConfig.OutputDir/fileConfig.OutputFilename.
+//
+// Exactly one of keygen or inputKeyFile must be set: keygen generates a new key
+// (options in keyConfig), while inputKeyFile (a ".bin" file) supplies the 64-byte
+// AES-XTS key. Setting both returns an error; setting neither returns an error.
+// If both keyFile and inputKeyFile are set, inputKeyFile wins and keyFile is
+// ignored.
+func Encrypt(entries []InputEntry, inputConfig NvsGenConfig, keyConfig NvsKeyConfig, key []byte, keygen bool) ([]byte, error) {
 	slog.Info("Generating encrypted partition...")
-
-	ext := filepath.Ext(inputKeyFile)
-	if ext != ".bin" {
-		slog.Error("Only `.bin` extension allowed in input", "inputKeyFile", inputKeyFile)
-		return nil
-	}
-
-	if !keygen && len(inputKeyFile) == 0 {
-		return fmt.Errorf("--keygen or --inputkey argument needed.")
-	} else if keygen && len(inputKeyFile) != 0 {
-		return fmt.Errorf("--keygen and --inputkey not allowed simultaneously.")
-	} else if len(keyFile) != 0 && len(inputKeyFile) != 0 {
-		slog.Warn("--inputkey argument is given. --keyfile argument will be ignored...")
-	}
 
 	encryption := NvsEncryptionKey{
 		Encrypt: true,
 		Config:  keyConfig,
 	}
 
-	if len(inputKeyFile) != 0 {
-		ext := filepath.Ext(inputKeyFile)
-		if ext != ".bin" {
-			return fmt.Errorf("Only `.bin` extension allowed in inputKey. inputKeyFile=%s", inputKeyFile)
-		}
-		key, err := os.ReadFile(inputKeyFile)
-		if err != nil {
-			return err
-		}
+	if len(key) != 0 {
 		encryption.Key = key[:64]
 	}
 
-	buffer, err := Generate(fileConfig, encryption)
+	buffer, err := Generate(entries, inputConfig, encryption)
 	if err != nil {
-		return err
+		return nil, err
 	}
-
-	outputFile, err := os.OpenFile(filepath.Join(fileConfig.OutputDir, fileConfig.OutputFilename), os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0644)
-	if err != nil {
-		slog.Error("Error while opening output file", "outputFile", outputFile, "error", err)
-		return err
-	}
-	defer outputFile.Close()
-
-	slog.Debug("Writing to disk...", "filename", outputFile.Name())
-	outputFile.Write(buffer)
 
 	slog.Info("...Done")
-	return nil
+	return buffer, nil
 }
