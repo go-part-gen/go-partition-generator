@@ -12,11 +12,11 @@ import (
 func Generate(entries []InputEntry, inputConfig NvsGenConfig, encryption NvsEncryptionKey) ([]byte, error) {
 	slog.Info("Generating partition...")
 	if inputConfig.Size%PageMaxSize != 0 {
-		return nil, fmt.Errorf("Size must be a multiple of 4096. size=%d", inputConfig.Size)
+		return nil, fmt.Errorf("size must be a multiple of 4096. size=%d", inputConfig.Size)
 	}
 
 	if inputConfig.Version != Version1 && inputConfig.Version != Version2 {
-		return nil, fmt.Errorf("Only `1` and `2` is allowed in version. version=%d", inputConfig.Version)
+		return nil, fmt.Errorf("only `1` and `2` is allowed in version. version=%d", inputConfig.Version)
 	}
 
 	if encryption.Encrypt {
@@ -32,17 +32,15 @@ func Generate(entries []InputEntry, inputConfig NvsGenConfig, encryption NvsEncr
 		Size:       inputConfig.Size,
 		Encryption: encryption,
 	}
-	for i, entry := range entries {
+	for _, entry := range entries {
 		slog.Debug("entry", "entry", entry)
 		if err := validateEntry(entry, inputConfig.Version); err != nil {
 			slog.Error("Error while validating input.", "entry", entry, "error", err)
 			continue
 		}
-		if i != 0 {
-			err := writeEntry(&nvs, entry)
-			if err != nil {
-				return nil, err
-			}
+		err := writeEntry(&nvs, entry)
+		if err != nil {
+			return nil, err
 		}
 	}
 	slog.Info("...Done")
@@ -63,11 +61,11 @@ func validateEntry(entry InputEntry, version Version) error {
 
 	if entry.Encoding == CsvEncodingStringLabel {
 		if len(entry.Value)+1 > maxLen { // len()+1 for null terminator
-			return fmt.Errorf("Value exceed max size for encoding. encoding=%s, version=%d, maxLen=%d, len=%d", entry.Encoding, version, maxLen, len(entry.Value)+1)
+			return fmt.Errorf("value exceed max size for encoding. encoding=%s, version=%d, maxLen=%d, len=%d", entry.Encoding, version, maxLen, len(entry.Value)+1)
 		}
 	} else {
 		if len(entry.Value) > maxLen {
-			return fmt.Errorf("Value exceed max size for encoding. encoding=%s, version=%d, maxLen=%d, len=%d", entry.Encoding, version, maxLen, len(entry.Value))
+			return fmt.Errorf("value exceed max size for encoding. encoding=%s, version=%d, maxLen=%d, len=%d", entry.Encoding, version, maxLen, len(entry.Value))
 		}
 	}
 

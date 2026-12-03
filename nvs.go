@@ -295,7 +295,7 @@ func (nvs *Nvs) writeLarge(page *NvsPage, value NvsEntry, nsIndex int) (*NvsPage
 	totalEntryCount := entryCount + 1
 
 	if page.entryCount+totalEntryCount >= PageMaxEntries {
-		if !(nvs.Version == Version2 && slices.Contains([]string{CsvEncodingHex2BinLabel, CsvEncodingBase64Label, CsvEncodingBinaryLabel}, value.Encoding)) {
+		if nvs.Version == Version2 || slices.Contains([]string{CsvEncodingHex2BinLabel, CsvEncodingBase64Label, CsvEncodingBinaryLabel}, value.Encoding) {
 			page, _ = nvs.AddNewPage()
 		}
 	}
@@ -380,7 +380,7 @@ func (nvs *Nvs) writeMultiEntry(entry NvsEntry, page *NvsPage, nsIndex int) (*Nv
 
 	chunkStart := 0
 	chunkCount := 0
-	chunkIndex := 0xff
+	chunkIndex := 0
 	dataOffset := 0
 	indexChunkOffset := 0
 	remaining := len(entry.Value)
@@ -587,7 +587,9 @@ func encryptEntry(data []byte, tweak uint64, encryption NvsEncryptionKey) ([]byt
 	var tmp [16]byte
 	binary.LittleEndian.PutUint64(tmp[:], tweak)
 
-	c.Encrypt(output, data, tmp) // one 512/4096-byte sector
-
+	err = c.Encrypt(output, data, tmp) // one 512/4096-byte sector
+	if err != nil {
+		return nil, err
+	}
 	return output, nil
 }

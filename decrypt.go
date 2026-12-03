@@ -30,10 +30,7 @@ func decryptInputWithKey(input []byte, key []byte) ([]byte, error) {
 	emptyEntry := []byte{0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff}
 	output := make([]byte, 0)
 
-	for {
-		if startEntryOffset >= len(input) {
-			break
-		}
+	for startEntryOffset < len(input) {
 		if fileEntryCount == 128 {
 			decryptedEntryCount = 0
 			fileEntryCount = 0
@@ -76,7 +73,9 @@ func decryptData(data []byte, tweak uint64, key []byte) ([]byte, error) {
 	binary.LittleEndian.PutUint64(tmp[:], tweak)
 
 	slog.Debug("Decrypt params", "tweak", tmp)
-	c.Decrypt(output, data, tmp) // one 512/4096-byte sector
-
+	err = c.Decrypt(output, data, tmp) // one 512/4096-byte sector
+	if err != nil {
+		return nil, err
+	}
 	return output, nil
 }
