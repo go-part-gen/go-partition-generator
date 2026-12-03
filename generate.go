@@ -49,7 +49,7 @@ func Generate(entries []InputEntry, inputConfig NvsGenConfig, encryption NvsEncr
 
 func validateEntry(entry InputEntry, version Version) error {
 	if len(entry.Key) > CsvKeyMaxLength {
-		return fmt.Errorf("KEY length cannot exceed %d chars. actual=%s, length=%d", CsvKeyMaxLength, entry.Key, len(entry.Key))
+		return fmt.Errorf("key length cannot exceed %d chars. actual=%s, length=%d", CsvKeyMaxLength, entry.Key, len(entry.Key))
 	}
 
 	maxLen := 0

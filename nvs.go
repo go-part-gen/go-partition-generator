@@ -104,7 +104,7 @@ func (nvs *Nvs) AddNamespace(key string) {
 
 func (nvs *Nvs) GetLastNamespace() (*NvsNamespace, error) {
 	if len(nvs.Namespaces) == 0 {
-		return nil, fmt.Errorf("No namespace in NVS")
+		return nil, fmt.Errorf("no namespace in NVS")
 	}
 	return &nvs.Namespaces[len(nvs.Namespaces)-1], nil
 }
@@ -115,7 +115,7 @@ func (n *NvsNamespace) AddEntry(key string, value string, encoding string) {
 
 func (nvs *Nvs) getLastPage() (*NvsPage, error) {
 	if len(nvs.Pages) == 0 {
-		return nil, fmt.Errorf("No pages in NVS")
+		return nil, fmt.Errorf("no pages in NVS")
 	}
 	return &nvs.Pages[len(nvs.Pages)-1], nil
 }
@@ -239,7 +239,7 @@ func (nvs *Nvs) WriteToBuffer() ([]byte, error) {
 	page.writeBitmap()
 	requiredSize := len(nvs.Pages) * PageMaxSize
 	if requiredSize > nvs.Size {
-		return nil, fmt.Errorf("Specified size is too small for resulting file. requiredSize=%d, size=%d", requiredSize, nvs.Size)
+		return nil, fmt.Errorf("specified size is too small for resulting file. requiredSize=%d, size=%d", requiredSize, nvs.Size)
 	}
 
 	buffer := []byte{}
@@ -288,7 +288,7 @@ func (nvs *Nvs) writeLarge(page *NvsPage, value NvsEntry, nsIndex int) (*NvsPage
 	}
 
 	if sizeMatter && size > maxSize {
-		return nil, fmt.Errorf("Max size exceeded. max=%d, size=%d, value=%s", maxSize, size, value.Key)
+		return nil, fmt.Errorf("max size exceeded. max=%d, size=%d, value=%s", maxSize, size, value.Key)
 	}
 
 	entryCount := ((size + 31) & ^31) / 32
@@ -390,7 +390,7 @@ func (nvs *Nvs) writeMultiEntry(entry NvsEntry, page *NvsPage, nsIndex int) (*Nv
 		chunkSize := 0
 		tailroom = (PageMaxEntries - page.entryCount - 1) * PageEntrySize
 		if tailroom < 0 {
-			return nil, fmt.Errorf("Page overflow. entry=%s", entry)
+			return nil, fmt.Errorf("page overflow. entry=%s", entry)
 		}
 
 		chunkSize = min(tailroom, remaining)
