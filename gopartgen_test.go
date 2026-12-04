@@ -11,8 +11,7 @@ import (
 // first slot is a throwaway and the namespace is created by entry index 1.
 func sampleEntries() []InputEntry {
 	return []InputEntry{
-		{Type: Data, Key: "ns", Value: "0", Encoding: CsvEncodingU8Label}, // index 0: skipped by Generate
-		{Type: Namespace, Key: "testns"},                                  // index 1: creates the namespace
+		{Type: Namespace, Key: "testns"},
 		{Type: Data, Key: "counter", Value: "42", Encoding: CsvEncodingU16Label},
 		{Type: Data, Key: "counter2", Value: "1234", Encoding: CsvEncodingU32Label},
 		{Type: Data, Key: "greeting", Value: "hi", Encoding: CsvEncodingStringLabel},
@@ -248,7 +247,6 @@ func TestGenerate_V2MultiChunkBinary(t *testing.T) {
 	// writeMultiEntry / chunk-indexing path (V2 only).
 	value := strings.Repeat("a", PageMaxBlobSizeV2)
 	entries := []InputEntry{
-		{Type: Data, Key: "ns", Value: "0", Encoding: CsvEncodingU8Label}, // index 0: skipped
 		{Type: Namespace, Key: "bin"},
 		{Type: Data, Key: "blob", Value: value, Encoding: CsvEncodingBinaryLabel},
 	}
@@ -265,7 +263,6 @@ func TestGenerate_V2MultiChunkBinary(t *testing.T) {
 func TestGenerate_V2MultiChunkBinaryEncryptedRoundTrip(t *testing.T) {
 	value := strings.Repeat("a", PageMaxBlobSizeV2)
 	entries := []InputEntry{
-		{Type: Data, Key: "ns", Value: "0", Encoding: CsvEncodingU8Label}, // index 0: skipped
 		{Type: Namespace, Key: "bin"},
 		{Type: Data, Key: "blob", Value: value, Encoding: CsvEncodingBinaryLabel},
 	}
