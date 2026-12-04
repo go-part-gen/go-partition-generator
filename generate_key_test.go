@@ -8,7 +8,7 @@ import (
 )
 
 func TestGenerateKey_Random_BufferShape(t *testing.T) {
-	key, err := GenerateKey(NvsKeyConfig{ProtectHmac: false})
+	key, _, err := GenerateKey(NvsKeyConfig{ProtectHmac: false})
 	if err != nil {
 		t.Fatalf("GenerateKey: %v", err)
 	}
@@ -35,11 +35,11 @@ func TestGenerateKey_Random_BufferShape(t *testing.T) {
 }
 
 func TestGenerateKey_Random_IsRandom(t *testing.T) {
-	a, err := GenerateKey(NvsKeyConfig{ProtectHmac: false})
+	a, _, err := GenerateKey(NvsKeyConfig{ProtectHmac: false})
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := GenerateKey(NvsKeyConfig{ProtectHmac: false})
+	b, _, err := GenerateKey(NvsKeyConfig{ProtectHmac: false})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +54,7 @@ func TestGenerateKey_ProtectHmac_Deterministic(t *testing.T) {
 		hmacKey[i] = byte(i)
 	}
 
-	a, err := GenerateKey(NvsKeyConfig{
+	a, _, err := GenerateKey(NvsKeyConfig{
 		ProtectHmac:  true,
 		GenerateHmac: false,
 		HmacKey:      hmacKey,
@@ -63,7 +63,7 @@ func TestGenerateKey_ProtectHmac_Deterministic(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	b, err := GenerateKey(NvsKeyConfig{
+	b, _, err := GenerateKey(NvsKeyConfig{
 		ProtectHmac:  true,
 		GenerateHmac: false,
 		HmacKey:      hmacKey,
@@ -86,11 +86,11 @@ func TestGenerateKey_ProtectHmac_DifferentHmacKey(t *testing.T) {
 		return k
 	}
 
-	a, err := GenerateKey(NvsKeyConfig{ProtectHmac: true, HmacKey: mk(0x00)})
+	a, _, err := GenerateKey(NvsKeyConfig{ProtectHmac: true, HmacKey: mk(0x00)})
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := GenerateKey(NvsKeyConfig{ProtectHmac: true, HmacKey: mk(0x01)})
+	b, _, err := GenerateKey(NvsKeyConfig{ProtectHmac: true, HmacKey: mk(0x01)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +105,7 @@ func TestGenerateKey_ProtectHmac_CRCValid(t *testing.T) {
 	for i := range hmacKey {
 		hmacKey[i] = 0x42
 	}
-	key, err := GenerateKey(NvsKeyConfig{ProtectHmac: true, HmacKey: hmacKey})
+	key, _, err := GenerateKey(NvsKeyConfig{ProtectHmac: true, HmacKey: hmacKey})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,6 +114,25 @@ func TestGenerateKey_ProtectHmac_CRCValid(t *testing.T) {
 	want := crc32.Update(0xFFFFFFFF, crc32.IEEETable, key[:64])
 	if stored != want {
 		t.Fatalf("stored CRC = %08x, want %08x", stored, want)
+	}
+}
+
+func TestGenerateKey_ProtectAndGenerateHmac_HmacIsAvailable(t *testing.T) {
+	keyConfig := NvsKeyConfig{
+		ProtectHmac:  true,
+		GenerateHmac: true,
+	}
+	key, hmac, err := GenerateKey(keyConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(key) == 0 {
+		t.Fatal("Encryption key was empty")
+	}
+
+	if len(hmac) == 0 {
+		t.Fatal("HMAC key was empty")
 	}
 }
 

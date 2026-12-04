@@ -21,7 +21,10 @@ func Generate(entries []InputEntry, inputConfig NvsGenConfig, encryption NvsEncr
 
 	if encryption.Encrypt {
 		if len(encryption.Key) == 0 {
-			keyBuffer, _ := GenerateKey(encryption.Config)
+			keyBuffer, _, err := GenerateKey(encryption.Config)
+			if err != nil {
+				return nil, err
+			}
 			encryption.Key = keyBuffer[:64]
 		}
 		slog.Debug("Encryption key generated")
