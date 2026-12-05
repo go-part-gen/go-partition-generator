@@ -1,10 +1,10 @@
 <p align="center"><img src="https://raw.githubusercontent.com/go-part-gen/brand/refs/heads/main/png/color/go-part-gen.png" alt="go-partition-generator logo" width="256" height="256"></p>
 
-# Go Partition Generator (`go-partition-generator`)
+# Go Partition Generator Library (`go-partition-generator`)
 
-`go-partition-generator` is a Go rewrite of the [original command-line tool by Espressif](https://github.com/espressif/esp-idf/tree/master/components/nvs_flash/nvs_partition_generator) to generate **NVS (Non-Volatile Storage)** flash partitions from a simple CSV description. It can produce partitions in plaintext and AES-XTS **encrypted** partitions. It can also **decrypt** a given partition, and it can generate the encryption **keys** including HMAC-based key-protection schemes to encrypt plaintext partition.
+`go-partition-generator` is a Go library, rewritten from the [original command-line tool by Espressif](https://github.com/espressif/esp-idf/tree/master/components/nvs_flash/nvs_partition_generator) to generate **NVS (Non-Volatile Storage)** flash partitions from a simple CSV description. It can produce partitions in plaintext and AES-XTS **encrypted** partitions. It can also **decrypt** a given partition, and it can generate the encryption **keys** including HMAC-based key-protection schemes to encrypt plaintext partition.
 
-The reason behind this rewrite was to make it simpler to create a Terraform Provider to generate and create such partition in a CI/CD pipeline context.
+This library was created with the goal of creating a Terraform Provider to generate partition file in a CI/CD pipeline.
 
 ## Features
 
@@ -31,6 +31,13 @@ import (
   "github.com/go-part-gen/go-partition-generator" // import as package "go-partition-generator"
 )
 ```
+
+## Examples
+
+See [examples/example.md](examples/example.md) for runnable, documented examples:
+
+- [`examples/generate`](examples/generate/generate.go) — build a **plaintext** NVS partition.
+- [`examples/encrypt`](examples/encrypt/encrypt.go) — build an **AES-XTS encrypted** NVS partition.
 
 ## Supported platforms
 `go-partition-generator` is tested against multiple versions of Go on Linux, and against the latest released version of Go on OS X and Windows. This project uses GitHub Actions for builds. To see our currently supported go versions and platforms, look at the [github workflow configuration](https://github.com/go-part-gen/go-partition-generator/blob/main/.github/workflows/test.yml).
