@@ -56,5 +56,9 @@ func main() {
 		return
 	}
 
-	os.WriteFile("output.bin", buffer, 0644) // Write the resulting file to disk
+	err = os.WriteFile("output.bin", buffer, 0644) // Write the resulting file to disk
+	if err != nil {
+		slog.Error("Error while writing output.bin file", "error", err)
+		return
+	}
 }

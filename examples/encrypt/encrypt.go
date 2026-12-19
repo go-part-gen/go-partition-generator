@@ -50,7 +50,11 @@ func main() {
 		slog.Error("Error while generating encryption key", "error", err)
 		return
 	}
-	os.WriteFile("key.bin", key, 0644) // Write the resulting file to disk
+	err = os.WriteFile("key.bin", key, 0644) // Write the resulting file to disk
+	if err != nil {
+		slog.Error("Error while writing key.bin file", "error", err)
+		return
+	}
 
 	nvsConfig := gopartgen.NvsGenConfig{
 		Version: gopartgen.Version2,
@@ -69,5 +73,9 @@ func main() {
 		return
 	}
 
-	os.WriteFile("encrypted.bin", buffer, 0644) // Write the resulting file to disk
+	err = os.WriteFile("encrypted.bin", buffer, 0644) // Write the resulting file to disk
+	if err != nil {
+		slog.Error("Error while writing encrypted.bin file", "error", err)
+		return
+	}
 }
